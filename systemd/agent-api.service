@@ -1,0 +1,20 @@
+[Unit]
+Description=Project-scoped sample agent API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/agent-setup
+EnvironmentFile=%h/agent-setup/.env
+ExecStart=/usr/bin/python3 %h/agent-setup/api/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=%h/agent-setup/memory %h/agent-setup/logs
+
+[Install]
+WantedBy=multi-user.target
