@@ -1,0 +1,46 @@
+#!/usr/bin/env sh
+set -eu
+
+if [ "$#" -lt 1 ]; then
+  echo "Usage: bin/new-task task-slug" >&2
+  exit 1
+fi
+
+slug=$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-')
+date=$(date -u +%Y-%m-%d)
+path="tasks/${date}-${slug}.md"
+
+if [ -e "$path" ]; then
+  echo "Task already exists: $path" >&2
+  exit 1
+fi
+
+cat > "$path" <<TASK
+# ${slug}
+
+## Goal
+
+Describe the outcome the agent should produce.
+
+## Context
+
+- Workspace: this repository only.
+- Memory: update relevant files under \`memory/\`.
+- Access policy: follow \`agent/access-policy.md\`.
+
+## Steps
+
+1. Restate the task in \`memory/current-task.md\`.
+2. Inspect only the files needed for the task.
+3. Make a minimal, reviewable change.
+4. Run \`make check\`.
+5. Summarize changes and risks.
+
+## Acceptance criteria
+
+- [ ] The output is committed or clearly ready for review.
+- [ ] No secrets are written to tracked files.
+- [ ] Required checks pass.
+TASK
+
+echo "$path"
